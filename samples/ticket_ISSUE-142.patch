@@ -1,0 +1,43 @@
+--- a/billing/proration.py
++++ b/billing/proration.py
+@@ -1,14 +1,18 @@
+ """Refunds for subscriptions cancelled part-way through a month."""
++import calendar
+ from datetime import date
+ 
+-DAYS_IN_MONTH = 30
++
++def days_in_month(day: date) -> int:
++    """Length of the month that `day` falls in (28 to 31)."""
++    return calendar.monthrange(day.year, day.month)[1]
+ 
+ 
+ def unused_days(cancel_date: date) -> int:
+     """Days left in the month after the cancellation day."""
+-    return DAYS_IN_MONTH - cancel_date.day
++    return days_in_month(cancel_date) - cancel_date.day
+ 
+ 
+ def prorated_refund_cents(monthly_price_cents: int, cancel_date: date) -> int:
+     """Refund for the unused part of the month, in whole cents."""
+-    return round(monthly_price_cents * unused_days(cancel_date) / DAYS_IN_MONTH)
++    return round(monthly_price_cents * unused_days(cancel_date) / days_in_month(cancel_date))
+--- a/tests/test_proration.py
++++ b/tests/test_proration.py
+@@ -15,6 +15,16 @@
+     def test_first_day_of_june(self):
+         self.assertEqual(prorated_refund_cents(3000, date(2026, 6, 1)), 2900)
+ 
++    # ISSUE-142: months that are not 30 days long.
++    def test_last_day_of_january_refunds_nothing(self):
++        self.assertEqual(prorated_refund_cents(3100, date(2026, 1, 31)), 0)
++
++    def test_half_of_february(self):
++        self.assertEqual(prorated_refund_cents(2800, date(2026, 2, 14)), 1400)
++
++    def test_leap_day_refunds_nothing(self):
++        self.assertEqual(prorated_refund_cents(2900, date(2028, 2, 29)), 0)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

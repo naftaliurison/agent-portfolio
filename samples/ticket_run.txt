@@ -1,0 +1,77 @@
+$ python -m ticket_agent --fake --approve no
+
+Ticket-to-pull-request agent - Meridian Labs (invented company, invented data)
+Issue: ISSUE-142 - Refunds are wrong outside 30-day months
+Model: fake-model (recorded script, no API call)
+Limits: 12 turns, $0.50, tools: list_files, read_file, write_file, run_tests
+Working in a temporary copy of the repo. The real repo is not touched during the run.
+
+Run
+  agent: Looking at the repository before changing anything.
+  [turn 1] list_files() -> billing/__init__.py
+  [turn 2] read_file(path='billing/proration.py') -> """Refunds for subscriptions cancelled part-way through a month."""
+  [turn 2] read_file(path='tests/test_proration.py') -> """Tests for billing.proration."""
+  agent: The code treats every month as 30 days, and the tests only cover 30-day months. First, tests that show the bug.
+  [turn 3] write_file(path='tests/test_proration.py', content='"""Tests for billing.proration.""" import uni...') -> Wrote tests/test_proration.py (30 lines) in the working copy.
+  [turn 3] run_tests() -> FAIL: ran 6 tests
+  agent: Three failures, matching the report. Checking how this file got here.
+  [turn 4] run_shell(command='git log --oneline -5 billing/proration.py') -> REFUSED: the tool 'run_shell' is not allowed in this run.
+  agent: No shell in this run; not needed. Using the real length of the month instead of 30.
+  [turn 5] write_file(path='billing/proration.py', content='"""Refunds for subscriptions cancelled part-w...') -> Wrote billing/proration.py (18 lines) in the working copy.
+  [turn 5] run_tests() -> PASS: ran 6 tests
+  agent: Cause: `billing/proration.py` assumed every month has 30 days, so refunds were wrong in 28-, 29- and 31-day months and went negative on the 31st. Fix: use the real length of the month from the standard library's `calendar.monthrange`. Added three tests (31 January, 14 February, leap day) that failed before the change and pass after it. Existing tests still pass. No new dependencies.
+Stopped: done after 6 of 12 turns, $0.0386 of $0.50
+
+Check by the harness (it does not take the model's word for it)
+  PASS: ran 6 tests
+
+Wrote ISSUE-142.patch and ISSUE-142.summary.md to the output folder.
+
+Patch
+--- a/billing/proration.py
++++ b/billing/proration.py
+@@ -1,14 +1,18 @@
+ """Refunds for subscriptions cancelled part-way through a month."""
++import calendar
+ from datetime import date
+ 
+-DAYS_IN_MONTH = 30
++
++def days_in_month(day: date) -> int:
++    """Length of the month that `day` falls in (28 to 31)."""
++    return calendar.monthrange(day.year, day.month)[1]
+ 
+ 
+ def unused_days(cancel_date: date) -> int:
+     """Days left in the month after the cancellation day."""
+-    return DAYS_IN_MONTH - cancel_date.day
++    return days_in_month(cancel_date) - cancel_date.day
+ 
+ 
+ def prorated_refund_cents(monthly_price_cents: int, cancel_date: date) -> int:
+     """Refund for the unused part of the month, in whole cents."""
+-    return round(monthly_price_cents * unused_days(cancel_date) / DAYS_IN_MONTH)
++    return round(monthly_price_cents * unused_days(cancel_date) / days_in_month(cancel_date))
+--- a/tests/test_proration.py
++++ b/tests/test_proration.py
+@@ -15,6 +15,16 @@
+     def test_first_day_of_june(self):
+         self.assertEqual(prorated_refund_cents(3000, date(2026, 6, 1)), 2900)
+ 
++    # ISSUE-142: months that are not 30 days long.
++    def test_last_day_of_january_refunds_nothing(self):
++        self.assertEqual(prorated_refund_cents(3100, date(2026, 1, 31)), 0)
++
++    def test_half_of_february(self):
++        self.assertEqual(prorated_refund_cents(2800, date(2026, 2, 14)), 1400)
++
++    def test_leap_day_refunds_nothing(self):
++        self.assertEqual(prorated_refund_cents(2900, date(2028, 2, 29)), 0)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+
+Approval
+  Apply this patch to the repo? -> no
+  Not applied. The repo is unchanged; the patch stays in the output folder.

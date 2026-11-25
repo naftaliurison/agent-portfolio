@@ -1,0 +1,6 @@
+{
+  "archive": {"level": "act_alone", "streak": 0, "ceiling": "act_alone"},
+  "label": {"level": "draft_and_tell", "streak": 2, "ceiling": "act_alone"},
+  "send_reply": {"level": "ask_first", "streak": 0, "ceiling": "draft_and_tell"},
+  "create_event": {"level": "ask_first", "streak": 2, "ceiling": "draft_and_tell"}
+}

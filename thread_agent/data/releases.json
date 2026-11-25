@@ -1,0 +1,12 @@
+{
+  "note": "Release calendar of Meridian Labs, an invented company. One release per day; none during a freeze.",
+  "today": "2026-03-02",
+  "releases": [
+    {"id": "atlas-2.4", "name": "Atlas 2.4", "date": "2026-03-05", "owner": "Wren Okafor", "version": 1},
+    {"id": "billing-export", "name": "Billing export v2", "date": "2026-03-06", "owner": "Osei Lund", "version": 1},
+    {"id": "mobile-7.1", "name": "Mobile 7.1", "date": "2026-03-12", "owner": "Tamsin Reyes", "version": 1}
+  ],
+  "freezes": [
+    {"from": "2026-03-09", "to": "2026-03-10", "reason": "payments quarter close"}
+  ]
+}

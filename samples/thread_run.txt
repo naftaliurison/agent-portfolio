@@ -1,0 +1,76 @@
+$ python -m thread_agent --fake --scenario all
+
+In-thread agent - Meridian Labs (invented company, invented data)
+Model: fake-model (recorded script, no API call)
+Limits per request: 8 turns, $0.25. A card waits 10 minutes for the asker's yes.
+
+=== Scenario 'yes': Someone else says yes (refused), then the asker says yes (applied) ===
+[10:00] Wren Okafor: @agent Atlas 2.4 cannot ship this Thursday, QA needs more time. Can you move it to the first safe day next week?
+      [turn 1] list_releases() -> 3 releases
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-09') -> 2026-03-09 is blocked: release freeze (payments quarter close)
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-10') -> 2026-03-10 is blocked: release freeze (payments quarter close)
+      [turn 3] check_date(release_id='atlas-2.4', day='2026-03-11') -> 2026-03-11 is clear
+      [turn 4] propose_date_change(release_id='atlas-2.4', new_date='2026-03-11', reason='QA needs more time; 9 and 10 March are in the...') -> Card c1 is held. It is applied only if Wren Okafor says yes before 10:10.
+[10:00] agent: Monday 9 and Tuesday 10 March are inside the payments quarter-close freeze. Wednesday 11 March is the first clear day, so I have proposed that. Nothing has changed yet.
+[10:00] agent: +-- CARD c1 (held, nothing changed yet) --------------
+        | Move Atlas 2.4 from 2026-03-05 to 2026-03-11
+        | Why: QA needs more time; 9 and 10 March are in the quarter-close freeze
+        | Only Wren Okafor can approve: reply yes or no before 10:10.
+        +----------------------------------------------------------
+[10:01] Osei Lund: yes
+[10:01] agent: Sorry Osei Lund, only Wren Okafor can answer card c1. It stays held.
+[10:02] Wren Okafor: yes
+[10:02] agent: Applied card c1: Atlas 2.4 moved from 2026-03-05 to 2026-03-11.
+Result: Atlas 2.4 is on 2026-03-11 (changed 1 time(s)). Cards: c1 applied.
+
+=== Scenario 'no': The asker says no (discarded) ===
+[10:00] Wren Okafor: @agent Atlas 2.4 cannot ship this Thursday, QA needs more time. Can you move it to the first safe day next week?
+      [turn 1] list_releases() -> 3 releases
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-09') -> 2026-03-09 is blocked: release freeze (payments quarter close)
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-10') -> 2026-03-10 is blocked: release freeze (payments quarter close)
+      [turn 3] check_date(release_id='atlas-2.4', day='2026-03-11') -> 2026-03-11 is clear
+      [turn 4] propose_date_change(release_id='atlas-2.4', new_date='2026-03-11', reason='QA needs more time; 9 and 10 March are in the...') -> Card c1 is held. It is applied only if Wren Okafor says yes before 10:10.
+[10:00] agent: Monday 9 and Tuesday 10 March are inside the payments quarter-close freeze. Wednesday 11 March is the first clear day, so I have proposed that. Nothing has changed yet.
+[10:00] agent: +-- CARD c1 (held, nothing changed yet) --------------
+        | Move Atlas 2.4 from 2026-03-05 to 2026-03-11
+        | Why: QA needs more time; 9 and 10 March are in the quarter-close freeze
+        | Only Wren Okafor can approve: reply yes or no before 10:10.
+        +----------------------------------------------------------
+[10:03] Wren Okafor: no
+[10:03] agent: Discarded card c1. Nothing was changed.
+Result: Atlas 2.4 is on 2026-03-05 (changed 0 time(s)). Cards: c1 discarded.
+
+=== Scenario 'expired': The asker answers after the 10-minute window (expired) ===
+[10:00] Wren Okafor: @agent Atlas 2.4 cannot ship this Thursday, QA needs more time. Can you move it to the first safe day next week?
+      [turn 1] list_releases() -> 3 releases
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-09') -> 2026-03-09 is blocked: release freeze (payments quarter close)
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-10') -> 2026-03-10 is blocked: release freeze (payments quarter close)
+      [turn 3] check_date(release_id='atlas-2.4', day='2026-03-11') -> 2026-03-11 is clear
+      [turn 4] propose_date_change(release_id='atlas-2.4', new_date='2026-03-11', reason='QA needs more time; 9 and 10 March are in the...') -> Card c1 is held. It is applied only if Wren Okafor says yes before 10:10.
+[10:00] agent: Monday 9 and Tuesday 10 March are inside the payments quarter-close freeze. Wednesday 11 March is the first clear day, so I have proposed that. Nothing has changed yet.
+[10:00] agent: +-- CARD c1 (held, nothing changed yet) --------------
+        | Move Atlas 2.4 from 2026-03-05 to 2026-03-11
+        | Why: QA needs more time; 9 and 10 March are in the quarter-close freeze
+        | Only Wren Okafor can approve: reply yes or no before 10:10.
+        +----------------------------------------------------------
+[10:15] Wren Okafor: yes
+[10:15] agent: Card c1 expired at 10:10 without a yes from Wren Okafor. Nothing was changed. Ask me again if you still want it.
+Result: Atlas 2.4 is on 2026-03-05 (changed 0 time(s)). Cards: c1 expired.
+
+=== Scenario 'stale': The calendar changes before the yes (re-check stops the apply) ===
+[10:00] Wren Okafor: @agent Atlas 2.4 cannot ship this Thursday, QA needs more time. Can you move it to the first safe day next week?
+      [turn 1] list_releases() -> 3 releases
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-09') -> 2026-03-09 is blocked: release freeze (payments quarter close)
+      [turn 2] check_date(release_id='atlas-2.4', day='2026-03-10') -> 2026-03-10 is blocked: release freeze (payments quarter close)
+      [turn 3] check_date(release_id='atlas-2.4', day='2026-03-11') -> 2026-03-11 is clear
+      [turn 4] propose_date_change(release_id='atlas-2.4', new_date='2026-03-11', reason='QA needs more time; 9 and 10 March are in the...') -> Card c1 is held. It is applied only if Wren Okafor says yes before 10:10.
+[10:00] agent: Monday 9 and Tuesday 10 March are inside the payments quarter-close freeze. Wednesday 11 March is the first clear day, so I have proposed that. Nothing has changed yet.
+[10:00] agent: +-- CARD c1 (held, nothing changed yet) --------------
+        | Move Atlas 2.4 from 2026-03-05 to 2026-03-11
+        | Why: QA needs more time; 9 and 10 March are in the quarter-close freeze
+        | Only Wren Okafor can approve: reply yes or no before 10:10.
+        +----------------------------------------------------------
+[10:04] (outside the thread) Dana Whitlock moves Atlas 2.4 to 2026-03-13 directly in the release calendar
+[10:05] Wren Okafor: yes
+[10:05] agent: I re-checked before applying and did not apply card c1: Atlas 2.4 was changed after I proposed this (it is now on 2026-03-13). I changed nothing. Ask me again and I will look afresh.
+Result: Atlas 2.4 is on 2026-03-13 (changed 1 time(s)). Cards: c1 stale.

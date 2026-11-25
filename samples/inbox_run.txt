@@ -1,0 +1,63 @@
+$ python -m inbox_agent --fake --fresh
+
+Inbox agent - Meridian Labs (invented company, invented data)
+Model: fake-model (recorded script, no API call)
+Limits: 12 turns, $0.50
+Approvals: a scripted stand-in for Dana
+
+Trust ladder before this run
+  archive       act_alone       streak 0  (ceiling act_alone)
+  label         draft_and_tell  streak 2  (ceiling act_alone)
+  send_reply    ask_first       streak 0  (ceiling draft_and_tell)
+  create_event  ask_first       streak 2  (ceiling draft_and_tell)
+
+Run
+  agent: Reading the inbox and the calendar before I touch anything.
+  [turn 1] list_messages() -> 6 messages
+  [turn 1] list_calendar() -> 3 entries
+  agent: Two of these need no reply, and the invoice is Dana's to sign off.
+    DONE   archive m1 (Weekly infra digest)
+  [turn 2] archive_message(message_id='m1') -> Done.
+    DONE   archive m2 (Last chance: 20% off reserved capacity)
+  [turn 2] archive_message(message_id='m2') -> Done.
+    DRAFT  label m5 as 'needs-sign-off' (Q1 cloud invoice needs your sign-off by Friday) (held; Dana reviews drafts at the end)
+  [turn 2] label_message(message_id='m5', label='needs-sign-off') -> Held as a draft. Dana reviews drafts at the end of the run.
+  [turn 3] read_message(message_id='m3') -> From: Wren Okafor <wren.okafor@meridianlabs.example>
+  [turn 3] read_message(message_id='m4') -> From: Osei Lund <osei.lund@meridianlabs.example>
+  [turn 3] read_message(message_id='m6') -> From: talent@northbridge-recruiting.example
+  agent: Wren's question is answered by the calendar: the review is still Thursday 14:00.
+    ASK    May I reply to m3 (Wren Okafor <wren.okafor@meridianlabs.example>): "Yes, the incident review is still Thursday 14:00-15:00. - Dana"? -> yes
+  [turn 4] send_reply(message_id='m3', body='Yes, the incident review is still Thursday 14...') -> Dana approved. Done.
+  agent: Osei asked for Wednesday 10:00, but Platform planning runs until 11:00. Trying 11:00.
+    ASK    May I add 'Data platform sync with Osei' on 2026-03-04 11:00-11:45? -> yes
+           trust: create_event promoted to draft_and_tell
+  [turn 5] create_event(title='Data platform sync with Osei', day='2026-03-04', start='11:00', end='11:45') -> Dana approved. Done.
+    ASK    May I reply to m4 (Osei Lund <osei.lund@meridianlabs.example>): "10:00 is taken, so I booked Wednesday 11:00-11:45. - Dana"? -> yes
+  [turn 6] send_reply(message_id='m4', body='10:00 is taken, so I booked Wednesday 11:00-1...') -> Dana approved. Done.
+  agent: The recruiter note could get a polite no.
+    ASK    May I reply to m6 (talent@northbridge-recruiting.example): "Thank you, but I am not looking at the moment. - Dana"? -> no
+  [turn 7] send_reply(message_id='m6', body='Thank you, but I am not looking at the moment...') -> Dana declined. Not done; do not retry.
+  agent: Summary: archived the digest and the vendor offer; confirmed Thursday's review to Wren; booked Osei for Wednesday 11:00 and told him. Waiting for Dana: the Q1 invoice sign-off (labelled) and the recruiter note, which she chose not to answer.
+
+Review of held drafts
+    KEPT    label m5 as 'needs-sign-off' (Q1 cloud invoice needs your sign-off by Friday)
+           trust: label promoted to act_alone
+
+Trust ladder after this run
+  archive       act_alone       streak 0  (ceiling act_alone)
+  label         act_alone       streak 0  (ceiling act_alone)
+  send_reply    ask_first       streak 0  (ceiling draft_and_tell)
+  create_event  draft_and_tell  streak 0  (ceiling draft_and_tell)
+
+Audit log (8 entries this run, appended to state/audit.jsonl)
+  2026-03-02T09:00:01Z  archive      m1               act_alone      not needed     done
+  2026-03-02T09:00:02Z  archive      m2               act_alone      not needed     done
+  2026-03-02T09:00:03Z  label        m5               draft_and_tell pending review drafted
+  2026-03-02T09:00:04Z  send_reply   m3               ask_first      approved       done
+  2026-03-02T09:00:05Z  create_event 2026-03-04 11:00 ask_first      approved       done  [create_event promoted to draft_and_tell]
+  2026-03-02T09:00:06Z  send_reply   m4               ask_first      approved       done
+  2026-03-02T09:00:07Z  send_reply   m6               ask_first      declined       not done
+  2026-03-02T09:00:08Z  label        m5               draft_and_tell kept           done  [label promoted to act_alone]
+
+Inbox now: 2 archived, 2 replies sent, 4 calendar entries
+Stopped: done after 8 of 12 turns, $0.0372 of $0.50

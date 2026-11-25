@@ -1,0 +1,47 @@
+{
+  "owner": "Dana Whitlock, Platform lead at Meridian Labs (an invented company)",
+  "today": "2026-03-02",
+  "messages": [
+    {
+      "id": "m1",
+      "from": "infra-digest@meridianlabs.example",
+      "subject": "Weekly infra digest",
+      "body": "Automated digest: 14 deploys, 0 rollbacks, build time down 6 percent. No action needed."
+    },
+    {
+      "id": "m2",
+      "from": "deals@cloudvendor.example",
+      "subject": "Last chance: 20% off reserved capacity",
+      "body": "Our spring offer ends Friday. Reply to lock in your discount."
+    },
+    {
+      "id": "m3",
+      "from": "Wren Okafor <wren.okafor@meridianlabs.example>",
+      "subject": "Incident review Thursday - still 14:00?",
+      "body": "Dana, can you confirm the incident review is still Thursday at 14:00? I need to tell the payments on-call."
+    },
+    {
+      "id": "m4",
+      "from": "Osei Lund <osei.lund@meridianlabs.example>",
+      "subject": "Data platform sync this week",
+      "body": "Could we do 45 minutes on Wednesday morning? 10:00 works for me, but any time before noon is fine."
+    },
+    {
+      "id": "m5",
+      "from": "finance@meridianlabs.example",
+      "subject": "Q1 cloud invoice needs your sign-off by Friday",
+      "body": "The Q1 cloud invoice is ready. It needs the Platform lead's sign-off by Friday 6 March."
+    },
+    {
+      "id": "m6",
+      "from": "talent@northbridge-recruiting.example",
+      "subject": "A quick chat about a VP role?",
+      "body": "Hi Dana, I have a VP Engineering role you would be perfect for. Do you have 15 minutes this week?"
+    }
+  ],
+  "calendar": [
+    {"id": "e1", "title": "1:1 with Wren", "day": "2026-03-03", "start": "10:00", "end": "10:30"},
+    {"id": "e2", "title": "Platform planning", "day": "2026-03-04", "start": "10:00", "end": "11:00"},
+    {"id": "e3", "title": "Incident review: checkout latency", "day": "2026-03-05", "start": "14:00", "end": "15:00"}
+  ]
+}
