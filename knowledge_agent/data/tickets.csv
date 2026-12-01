@@ -1,0 +1,3 @@
+id,closed,area,attribute,value,title
+MER-298,2026-09-02,Billing export,schedule,daily at 02:00 UTC,Move the billing export after the nightly backup
+MER-311,2026-10-14,Atlas API,rate limit,1000 requests per minute,Raise the Atlas rate limit for the enterprise launch

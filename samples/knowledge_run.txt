@@ -1,0 +1,54 @@
+$ python -m knowledge_agent --fake
+
+Knowledge agent - Meridian Labs (invented company, invented data)
+Model: fake-model (recorded script, no API call)
+Graph store: in memory, saved as JSON (graph.json in the state folder)
+Checkpoints: SQLite (checkpoints.sqlite in the state folder)
+Today: 2026-12-01 (fixed in fake mode). A fact is stale after 180 days.
+Starting from an empty graph.
+
+=== Tick 1 ===
+[ingest]  org-chart      new: 4 people, 4 areas owned
+[ingest]  handbook       new: 4 facts
+[ingest]  tickets        new: 2 facts
+[ingest]  chat-platform  new: 2 facts; read by the model: 3 proposed, 1 refused (unknown area 'Billing pipeline')
+[find]    3 issue(s)
+          contradiction  Atlas API / rate limit
+                         handbook says "500 requests per minute" (2026-02-10)
+                         tickets (MER-311) says "1000 requests per minute" (2026-10-14)
+                         -> ask Wren Okafor, who owns Atlas API
+          unclear        Office Wi-Fi / guest password rotation
+                         handbook says "TBD" (2026-02-10)
+                         -> nobody owns Office Wi-Fi, so there is no one to ask
+          stale          Platform on-call / rotation
+                         handbook says "weekly" (2026-02-10)
+                         newest word on it is 294 days old (limit 180)
+                         -> ask Dana Whitlock, who owns Platform on-call
+[draft]   2 question(s) worded by the model
+[ask]     To Wren Okafor (owns Atlas API):
+          "Hi Wren, the handbook says the Atlas API rate limit is 500 requests per minute, but MER-311 (closed 14 October) says 1000. Which is right today?"
+          (paused: the checkpointer has saved the run until Wren Okafor answers)
+[reply]   Wren Okafor: "1000 requests per minute. MER-311 raised it in October and nobody updated the handbook."
+[apply]   Atlas API / rate limit = "1000 requests per minute": confirmed by Wren Okafor (names a value a source already had)
+          superseded handbook "500 requests per minute"
+          handbook confidence 0.8 -> 0.6
+          contradiction marked resolved
+[ask]     To Dana Whitlock (owns Platform on-call):
+          "Hi Dana, the handbook (last edited 10 February) says the Platform on-call rotation is weekly. Is that still the case?"
+          (paused: the checkpointer has saved the run until Dana Whitlock answers)
+[reply]   Dana Whitlock: "Still weekly, with the handover on Mondays."
+[apply]   Platform on-call / rotation = "weekly": confirmed by Dana Whitlock (names a value a source already had)
+[report]  still open: Office Wi-Fi / guest password rotation (unclear, no owner)
+          Graph now: 4 Person, 5 Area, 4 Source, 8 Fact; 4 OWNS, 8 ABOUT, 8 FROM, 1 CONTRADICTS, 2 CONFIRMED_BY
+          model spend this tick: $0.0145 (estimated from text length; no API call)
+
+=== Tick 2 ===
+[ingest]  4 of 4 sources unchanged since the last tick
+[find]    1 issue(s)
+          unclear        Office Wi-Fi / guest password rotation
+                         handbook says "TBD" (2026-02-10)
+                         -> nobody owns Office Wi-Fi, so there is no one to ask
+[draft]   nothing to ask
+[report]  still open: Office Wi-Fi / guest password rotation (unclear, no owner)
+          Graph now: 4 Person, 5 Area, 4 Source, 8 Fact; 4 OWNS, 8 ABOUT, 8 FROM, 1 CONTRADICTS, 2 CONFIRMED_BY
+          model spend this tick: $0.0000 (estimated from text length; no API call)

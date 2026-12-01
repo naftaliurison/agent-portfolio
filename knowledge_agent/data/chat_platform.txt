@@ -1,0 +1,6 @@
+[2026-11-18 09:58] Osei Lund: morning all. the billing export moved to the new cluster last night
+[2026-11-18 10:02] Dana Whitlock: did the schedule change with it?
+[2026-11-18 10:03] Osei Lund: no, the billing export still runs daily at 02:00 UTC
+[2026-11-18 10:15] Tamsin Reyes: FYI the mobile app needs iOS 17 or later now, we dropped 16 in Mobile 7.1
+[2026-11-18 10:16] Wren Okafor: nice. should we raise the Atlas rate limit again next quarter?
+[2026-11-18 10:17] Wren Okafor: just an idea, nothing decided

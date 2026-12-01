@@ -3,10 +3,13 @@
     python scripts/record_samples.py
 
 A test compares these files with a fresh run, so they cannot drift from the code.
+The knowledge agent's sample needs LangGraph (pip install -r knowledge_agent/requirements.txt);
+without it, that one sample is skipped.
 """
 from __future__ import annotations
 
 import contextlib
+import importlib
 import io
 import sys
 import tempfile
@@ -46,9 +49,26 @@ def record() -> dict[str, str]:
     return files
 
 
+def record_knowledge() -> dict[str, str]:
+    """The knowledge agent's demo, on the in-memory graph. Needs LangGraph and its SQLite checkpointer."""
+    importlib.import_module("langgraph.checkpoint.sqlite")  # raises ModuleNotFoundError when not installed
+    from knowledge_agent.__main__ import main as knowledge_main
+
+    with tempfile.TemporaryDirectory() as tmp:
+        return {"knowledge_run.txt": capture(
+            "python -m knowledge_agent --fake",
+            knowledge_main, ["--fake", "--memory", "--state-dir", f"{tmp}/state"])}
+
+
 if __name__ == "__main__":
     samples = ROOT / "samples"
     samples.mkdir(exist_ok=True)
-    for name, text in record().items():
+    files = record()
+    try:
+        files.update(record_knowledge())
+    except ModuleNotFoundError as error:
+        print(f"skipped samples/knowledge_run.txt: {error.name} is not installed "
+              "(pip install -r knowledge_agent/requirements.txt)")
+    for name, text in files.items():
         (samples / name).write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote samples/{name}")
