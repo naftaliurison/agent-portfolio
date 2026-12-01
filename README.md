@@ -35,7 +35,7 @@ tests, because the tests are meant to run with no key.
 
 ## Run it
 
-Needs Python 3.10 or newer (built and tested on 3.12). Fake mode needs nothing else.
+Needs Python 3.10 or newer (tested on 3.12 on Windows and 3.13 on Linux). Fake mode needs nothing else.
 
     python -m inbox_agent
     python -m ticket_agent
@@ -71,4 +71,6 @@ All three use one loop, in [core/loop.py](core/loop.py) (about 100 lines):
     tests/          tests for all of the above
     scripts/        record_samples.py re-records samples/ (a test fails if they drift)
 
-Built by Naftali Urison.
+Built by Naftali Urison. My larger project uses the same ideas: **Nod**, an AI
+teammate you can try in your browser on an invented sample company, at
+[naftaliurison.com](https://naftaliurison.com).
