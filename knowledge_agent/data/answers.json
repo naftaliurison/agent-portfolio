@@ -1,0 +1,11 @@
+{
+  "note": "Stand-in replies for the demo, keyed by issue. Each one comes from the person who owns the area.",
+  "atlas-api/rate-limit": {
+    "from": "Wren Okafor",
+    "text": "1000 requests per minute. MER-311 raised it in October and nobody updated the handbook."
+  },
+  "platform-on-call/rotation": {
+    "from": "Dana Whitlock",
+    "text": "Still weekly, with the handover on Mondays."
+  }
+}

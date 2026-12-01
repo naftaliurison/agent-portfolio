@@ -33,9 +33,11 @@ SYSTEM = (
 
 
 def snapshot(root: Path) -> dict[str, str]:
-    """Every source file under root as {relative path: text}."""
+    """Every source file under root as {relative path: text}, in the same order on every OS."""
     files = {}
-    for path in sorted(root.rglob("*")):
+    # Path ordering is case-insensitive on Windows and case-sensitive elsewhere, so sort on an
+    # explicit key: otherwise list_files (and the recorded samples) differ between machines.
+    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix().lower()):
         if path.is_file() and path.suffix != ".pyc" and not {"__pycache__", ".git"} & set(path.parts):
             files[path.relative_to(root).as_posix()] = path.read_text(encoding="utf-8")
     return files

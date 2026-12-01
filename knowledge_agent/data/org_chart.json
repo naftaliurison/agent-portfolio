@@ -1,0 +1,10 @@
+{
+  "title": "Meridian Labs engineering org chart",
+  "note": "Invented company, invented people. Each person owns the areas listed under them.",
+  "people": [
+    {"name": "Dana Whitlock", "role": "Platform lead", "owns": ["Platform on-call"]},
+    {"name": "Wren Okafor", "role": "Atlas tech lead", "owns": ["Atlas API"]},
+    {"name": "Osei Lund", "role": "Data platform engineer", "owns": ["Billing export"]},
+    {"name": "Tamsin Reyes", "role": "Mobile lead", "owns": ["Mobile app"]}
+  ]
+}

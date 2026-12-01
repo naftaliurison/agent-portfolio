@@ -14,3 +14,4 @@ venv/
 # Things the agents write while running
 inbox_agent/state/
 ticket_agent/out/
+knowledge_agent/state/
